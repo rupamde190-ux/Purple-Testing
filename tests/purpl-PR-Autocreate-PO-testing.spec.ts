@@ -3,14 +3,15 @@
 
 import { test, expect } from '@playwright/test';
 
-test('Create PR', async ({ page }) => {
-  test.setTimeout(180000);
-  await page.goto('https://dev.purplrp.com/#/login');
-  await page.locator('#email').fill('rupamde190+CMF-new@gmail.com');
-  await page.locator('#password').fill('45301adb');
-  await page.getByRole('button', { name: 'Sign In' }).click();
-  await page.waitForURL('**/main/**', { timeout: 60000 });
 
+test('BDCompany/PO/SupplierSubmite', async ({page}) => {
+    test.setTimeout(1200000);
+    await page.goto('https://dev.purplrp.com/#/login');
+    await page.getByRole('textbox', { name: 'Enter Email ID' }).first().fill('rupamde190+TR@gmail.com');
+    await page.getByRole('textbox', { name: 'Enter Password' }).first().fill('0295B6F0D');
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await page.waitForURL('**/main/**', {timeout: 60000,});
+    await page.waitForLoadState('networkidle');
   //pr page
   await page.goto('https://dev.purplrp.com/#/main/procure/transaction/purchases-requisition/list');
   await page.getByText('Create New', { exact: true }).click();
@@ -22,8 +23,8 @@ test('Create PR', async ({ page }) => {
   await page.getByRole('option', { name: 'Head Office' }).click();
 
   await page.getByPlaceholder('Please Select a Location').click();
-  await page.getByRole('option', { name: 'Kolkata' }).click();
 
+  
   await page.getByPlaceholder('Please Select PR Type').click();
   await page.getByRole('option', { name: 'Internal' }).click();
 

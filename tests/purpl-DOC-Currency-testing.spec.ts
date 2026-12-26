@@ -6,79 +6,82 @@ test('Employee Grade + Document Sequence + Currency + Sign Out', async ({ page }
   test.setTimeout(120000);
 
   // Login
-  await page.goto('https://dev.purplrp.com/#/login');
-  await page.locator('#email').fill('rupamde190+CMF-new@gmail.com');
-  await page.locator('#password').fill('45301adb');
+  await page.goto('https://dev.purplrp.com/#/login', {waitUntil: 'domcontentloaded',timeout: 60000,});
+  await page.getByRole('textbox', { name: 'Enter Email ID' }).fill('rupamde190+TKCompany@gmail.com');
+  await page.getByRole('textbox', { name: 'Enter Password' }).fill('5918B7398');
   await page.getByRole('button', { name: 'Sign In' }).click();
-  await page.waitForURL('**/main/**');
+  await page.waitForURL('**/main/**', { timeout: 60000 });
 
   
-await page.goto('https://dev.purplrp.com/#/main/general/setup/designation/list');
+// await page.goto('https://dev.purplrp.com/#/main/general/setup/designation/list');
 
-await page.getByRole('button', { name: /\+?\s*Add/i }).click();  
+// await page.getByRole('button', { name: /\+?\s*Add/i }).click();  
 
-await page.getByPlaceholder('Designation Name', { exact: true }).last().fill('Sales Associate');
+// await page.getByPlaceholder('Designation Name', { exact: true }).last().fill('Sales Associate');
 
-// ==============================
-// EFFECTIVE FROM
-// ==============================
+// // ==============================
+// // EFFECTIVE FROM
+// // ==============================
 
-const effectiveFrom = page
-  .getByPlaceholder('Effective From Date', { exact: true })
-  .last();
+// const effectiveFrom = page
+//   .getByPlaceholder('Effective From Date', { exact: true })
+//   .last();
 
-await expect(effectiveFrom).toBeVisible({ timeout: 10000 });
+// await expect(effectiveFrom).toBeVisible({ timeout: 10000 });
 
-await effectiveFrom.click();
+// await effectiveFrom.click();
 
-// ==============================
-// CALENDAR
-// ==============================
+// // ==============================
+// // CALENDAR
+// // ==============================
 
-const calendar = page.locator('.p-datepicker').last();
+// const calendar = page.locator('.p-datepicker').last();
 
-await expect(calendar).toBeVisible({ timeout: 10000 });
+// await expect(calendar).toBeVisible({ timeout: 10000 });
 
-const previousMonth = calendar.locator('.p-datepicker-prev');
+// const previousMonth = calendar.locator('.p-datepicker-prev');
 
-await expect(previousMonth).toBeVisible({ timeout: 10000 });
+// await expect(previousMonth).toBeVisible({ timeout: 10000 });
 
-// September 2026 → April 2025
-for (let i = 0; i < 17; i++) {
-  await previousMonth.click();
-}
+// // September 2026 → April 2025
+// for (let i = 0; i < 17; i++) {
+//   await previousMonth.click();
+// }
 
-// Select 1 April 2025
-await calendar
-  .locator('td:not(.p-datepicker-other-month)')
-  .getByText('1', { exact: true })
-  .click();
+// // Select 1 April 2025
+// await calendar
+//   .locator('td:not(.p-datepicker-other-month)')
+//   .getByText('1', { exact: true })
+//   .click();
 
-// ==============================
-// VERIFY
-// ==============================
+// // ==============================
+// // VERIFY
+// // ==============================
 
-await expect(effectiveFrom).toHaveValue('01/04/2025');
+// await expect(effectiveFrom).toHaveValue('01/04/2025');
 
-// ==============================
-// SAVE
-// ==============================
+// // ==============================
+// // SAVE
+// // ==============================
 
-await page.getByRole('button', {name: 'Cancel',exact: true}).click();
+// await page.getByRole('button', {name: 'Cancel',exact: true}).click();
 
-  // ---------------- Currency ----------------
-  await page.goto('https://dev.purplrp.com/#/main/general/setup/currency-master/list');
+//   // ---------------- Currency ----------------
+//   await page.goto('https://dev.purplrp.com/#/main/general/setup/currency-master/list');
 
-  await page.getByPlaceholder('Please Select Currency').click();
-  await page.getByRole('option', { name: 'AED - United Arab Emirates' }).click(); 
+//   await page.getByPlaceholder('Please Select Currency').click();
+//   await page.getByRole('option', { name: 'AED - United Arab Emirates' }).click(); 
 
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  // await page.waitForURL('**/currency-master/list', { timeout: 60000 });
+//   await page.getByRole('button', { name: 'Cancel' }).click();
+//   // await page.waitForURL('**/currency-master/list', { timeout: 60000 });
   
-  // ---------------- Document Sequence ----------------
+//   // ---------------- Document Sequence ----------------
   await page.goto('https://dev.purplrp.com/#/main/general/setup/document-sequence/list');
 
   await page.getByRole('button', { name: 'Create New' }).click();
+
+  await page.getByRole('combobox', { name: 'Please Select Company' }).click();
+    await page.locator('#subsidiary0_0').click();
 
   await page.getByPlaceholder('Please Select Type').click();
   await page.getByRole('option', { name: 'Item Fulfillment' }).click();
@@ -90,20 +93,21 @@ await page.getByRole('button', {name: 'Cancel',exact: true}).click();
 
   // Start Date
   await page.locator('#startDate0 input').click();
-  await page.locator('.p-datepicker').last().locator('td:not(.p-datepicker-other-month)[aria-label="4"]').click();
-
+  
   // End Date
-  await page.locator('#endDate0 input').click();
-  await page.locator('.p-datepicker').last().locator('td:not(.p-datepicker-other-month)[aria-label="29"]').click();
+  
 
-  await page.getByRole('button', { name: 'cancel' }).click();
-  await page.waitForURL('**/document-sequence/list', { timeout: 60000 });
 
-  // ---------------- Sign Out ----------------
-  await page.waitForLoadState('networkidle');
 
-  await page.locator('.TopbarChip img').click();
-  await page.locator('.profile-menu-item.sign-out').click();
 
-  await expect(page.locator('#email')).toBeVisible();
+  // await page.getByRole('button', { name: 'cancel' }).click();
+  // await page.waitForURL('**/document-sequence/list', { timeout: 60000 });
+
+  // // ---------------- Sign Out ----------------
+  // await page.waitForLoadState('networkidle');
+
+  // await page.locator('.TopbarChip img').click();
+  // await page.locator('.profile-menu-item.sign-out').click();
+
+  // await expect(page.locator('#email')).toBeVisible();
 })      

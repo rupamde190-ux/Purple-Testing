@@ -8,6 +8,7 @@ test('Launch application', async ({ page }) => {
   await page.locator('#password').fill('32AE49BD1');
   await page.getByRole('button', { name: 'Sign In' }).click();
   await page.waitForURL('**/main/**', { timeout: 60000 });
+  
 //------------------------Manu-----------------
 await page.locator('.menu-icon').click();
 await page.getByRole('link', { name: 'Supplier Portal' }).click();

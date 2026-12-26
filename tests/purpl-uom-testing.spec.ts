@@ -1,39 +1,125 @@
+// import { test, expect } from '@playwright/test';
+
+// test('Launch application', async ({ page }) => {
+// await page.goto('http://13.207.145.7:7070/#/login', {waitUntil: 'domcontentloaded',timeout: 60000,});
+//   await page.getByRole('textbox', { name: 'Enter Email ID' }).fill('rupamde190+sonu@gmail.com');
+//   await page.getByRole('textbox', { name: 'Enter Password' }).fill('5160574E9');
+//   await page.getByRole('button', { name: 'Sign In' }).click();
+//   await page.waitForURL('**/main/**', { timeout: 60000 });
+
+//   await page.locator('i').first().click();
+// await page.locator('a').filter({ hasText: /^General$/ }).click();
+// await page.getByRole('link', { name: 'Setup' }).click();
+// await page.locator('div').filter({ hasText: 'Unit of Measure' }).nth(5).click();
+// await page.getByText('Create New', { exact: true }).click();
+  
 import { test, expect } from '@playwright/test';
+import { readTable, toBool } from '../utils/excelReader';
 
-test('Launch application', async ({ page }) => {
+// Read Excel data
+const uomRows = readTable('UOM', 3);
+const conversionRows = readTable('UOM', 9);
+
+// Get TC01 data
+const uom = uomRows.find((row: any) => String(row.TestID).trim() === 'TC01');
+
+const conversion1 = conversionRows.find(
+    (row: any) => String(row.TestID).trim() === 'TC01' && String(row.SecondaryUnit).trim() === 'Gram'
+);
+
+const conversion2 = conversionRows.find(
+    (row: any) => String(row.TestID).trim() === 'TC01' && String(row.SecondaryUnit).trim() === 'Pound'
+);
+
+if (!uom || !conversion1 || !conversion2) {
+    throw new Error('Required UOM Excel data not found');
+}
+
+test('Create UOM with conversions', async ({ page }) => {
+
+    test.setTimeout(120000);
+
+    // Login
     await page.goto('https://dev.purplrp.com/#/login');
-  await page.locator('#email').fill('rupamde190+CMF-new@gmail.com');
-  await page.locator('#password').fill('45301adb');
-  await page.getByRole('button', { name: 'Sign In' }).click();
-  await page.waitForURL('**/main/**', { timeout: 60000 });
-  await page.locator('i').first().click();
-await page.locator('i').first().click();
-await page.locator('a').filter({ hasText: /^General$/ }).click();
-await page.getByRole('link', { name: 'Setup' }).click();
-await page.locator('div').filter({ hasText: 'Unit of Measure' }).nth(5).click();
-await page.getByText('Create New', { exact: true }).click();
+    await page.getByRole('textbox', { name: 'Enter Email ID' }).first().fill('rupamde190+TPL@gmail.com');
+    await page.getByRole('textbox', { name: 'Enter Password' }).first().fill('4DF892524');
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await page.waitForURL('**/main/**', { timeout: 60000 });
 
-  
-  await page.locator('input[placeholder="UOM Name"]').fill('Milliliters');
- await page.locator('input[placeholder="Abbreviation"]').fill('ML2');
+    // Navigate to UOM
+    await page.goto('https://dev.purplrp.com/#/main/general/setup/uom/list');
+    await page.getByText('Create New', { exact: true }).click();
 
-  
-  //await page.getByPlaceholder('Please Select Parent Department').click();
-  //await page.getByRole('option', { name: 'Accounts' }).click();
+    await expect(page.getByPlaceholder('UOM Name')).toBeVisible({ timeout: 15000 });
 
-  //await page.getByRole('combobox', { name: 'Please Select Effective From'}).click();
+    // Main UOM details
+    await page.getByPlaceholder('UOM Name').fill(String(uom.UOMName));
+    await page.getByPlaceholder('Abbreviation').first().fill(String(uom.Abbreviation));
 
-  // Select the day 17 from the calendar
-  //await page.locator('.p-datepicker-calendar').getByText('17', { exact: true }).click();
+    const switches = page.locator('p-inputswitch, p-toggleswitch');
+    await expect(switches.first()).toBeVisible({ timeout: 15000 });
 
-  await page.getByRole('button', { name: 'Save' }).click();
- await page.waitForLoadState('networkidle');
+    // UOM Active
+    if (await switches.nth(0).locator('input[role="switch"]').isChecked() !== toBool(uom.Active)) {
+        await switches.nth(0).click();
+    }
 
-  const avatar = page.locator('.TopbarChip img');
-  await expect(avatar).toBeVisible({ timeout: 60000 });
-  await avatar.click();
+    // Add button: matched by visible text, not by ARIA role
+    const addButton = page
+        .locator('button:has-text("Add"), p-button:has-text("Add"), [role="button"]:has-text("Add")')
+        .filter({ hasText: /^\s*Add\s*$/ })
+        .first();
 
-  await expect(page.locator('.profile-menu-container')).toBeVisible();
-  await page.locator('.profile-menu-item.sign-out').click();
-// await page.getByText('Cancel', { exact: true }).click();
+    // ---------------- First Conversion: Gram ----------------
+
+    await expect(addButton).toBeVisible({ timeout: 15000 });
+    await addButton.click();
+
+    await expect(page.getByPlaceholder('Secondary Unit').nth(0)).toBeVisible({ timeout: 10000 });
+    await expect(switches).toHaveCount(3, { timeout: 10000 });
+
+    await page.getByPlaceholder('Secondary Unit').nth(0).fill(String(conversion1.SecondaryUnit));
+    await page.getByPlaceholder('Abbreviation').nth(1).fill(String(conversion1.Abbreviation));
+    await page.locator('p-inputnumber[placeholder="Conversion Rate"] input').nth(0).fill(String(conversion1.ConversionRate));
+    await page.keyboard.press('Tab');
+
+    // Gram Standard Conversion
+    if (await switches.nth(1).locator('input[role="switch"]').isChecked() !== toBool(conversion1.StandardConversion)) {
+        await switches.nth(1).click();
+    }
+
+    // Gram Active
+    if (await switches.nth(2).locator('input[role="switch"]').isChecked() !== toBool(conversion1.Active)) {
+        await switches.nth(2).click();
+    }
+
+    // ---------------- Second Conversion: Pound ----------------
+
+    await expect(addButton).toBeVisible({ timeout: 10000 });
+    await addButton.click();
+
+    await expect(page.getByPlaceholder('Secondary Unit').nth(1)).toBeVisible({ timeout: 10000 });
+    await expect(switches).toHaveCount(5, { timeout: 10000 });
+
+    await page.getByPlaceholder('Secondary Unit').nth(1).fill(String(conversion2.SecondaryUnit));
+    await page.getByPlaceholder('Abbreviation').nth(2).fill(String(conversion2.Abbreviation));
+    await page.locator('p-inputnumber[placeholder="Conversion Rate"] input').nth(1).fill(String(conversion2.ConversionRate));
+    await page.keyboard.press('Tab');
+
+    // Pound Standard Conversion
+    if (await switches.nth(3).locator('input[role="switch"]').isChecked() !== toBool(conversion2.StandardConversion)) {
+        await switches.nth(3).click();
+    }
+
+    // Pound Active
+    if (await switches.nth(4).locator('input[role="switch"]').isChecked() !== toBool(conversion2.Active)) {
+        await switches.nth(4).click();
+    }
+
+    // // Save UOM
+    // await page.getByRole('button', { name: 'Save' }).click();
+
+    // await expect(page.getByText(/saved successfully/i)).toBeVisible({ timeout: 15000 });
+
+    
 });

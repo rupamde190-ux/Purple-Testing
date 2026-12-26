@@ -8,12 +8,12 @@ test('Launch application', async ({ page }) => {
   // await Promise.all
   //   page.waitForURL('**/main/**', { timeout: 60000 }),
   //   page.getByRole('button', { name: 'Sign In' }).click(),
-   await page.locator('#email').fill('rupamde190+TR@gmail.com');
-  await page.locator('#password').fill('0295B6F0D');
+  await page.goto('https://dev.purplrp.com/#/login');
+  await page.getByRole('textbox', { name: 'Enter Email ID' }).fill('rupamde190+TR@gmail.com')
+  await page.getByRole('textbox', { name: 'Enter Password' }).fill('0295B6F0D')
   await page.getByRole('button', { name: 'Sign In' }).click();
   await page.waitForURL('**/main/**', { timeout: 60000 });
-  await page.waitForLoadState('networkidle');
-  await page.goto('https://dev.purplrp.com/#/main/finance/payable/ap-invoice/list');
+
   await page.getByText('Create New', { exact: true }).click();
 
   // Open Invoice Upload dialog

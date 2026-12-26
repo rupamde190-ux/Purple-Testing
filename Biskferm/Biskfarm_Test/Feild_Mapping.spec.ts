@@ -65,4 +65,5 @@ await page.getByRole('option', { name: 'Dropdown' }).click();
 // add the SL no. inside child() then will work
 await page.locator('tr:nth-child(51) > td:nth-child(5) > .p-element.ng-untouched > .p-inputswitch > .p-inputswitch-slider').click()
 
+
 })
